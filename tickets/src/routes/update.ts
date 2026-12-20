@@ -21,6 +21,10 @@ router.put(
     body("price")
       .isFloat({ gt: 0 })
       .withMessage("Price should be greater than 0"),
+    body("category").optional().isString().isLength({ max: 40 }),
+    body("venue").optional().isString().isLength({ max: 120 }),
+    body("date").optional({ values: "falsy" }).isISO8601().withMessage("Date must be a valid date"),
+    body("description").optional().isString().isLength({ max: 1000 }),
   ],
   validateRequest,
   async (req: Request, res: Response) => {
@@ -37,10 +41,12 @@ router.put(
       throw new NotAuthorizedError();
     }
 
-    ticket.set({
-      title: req.body.title,
-      price: req.body.price,
-    });
+    const { title, price, category, venue, date, description } = req.body;
+    ticket.set({ title, price });
+    if (category !== undefined) ticket.set({ category });
+    if (venue !== undefined) ticket.set({ venue });
+    if (description !== undefined) ticket.set({ description });
+    if (date !== undefined) ticket.set({ date: date ? new Date(date) : undefined });
     await ticket.save();
 
     new TicketUpdatedPublisher(natsWrapper.client).publish({

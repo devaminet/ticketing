@@ -1,32 +1,31 @@
 import axios from 'axios';
 import { useState } from 'react';
 
+const toMessages = (err) => {
+  const errors = err?.response?.data?.errors;
+  if (Array.isArray(errors) && errors.length) return errors.map((e) => e.message);
+  return ['Something went wrong. Please try again.'];
+};
+
 export default ({ url, method, body, onSuccess }) => {
   const [errors, setErrors] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const doRequest = async () => {
+  const doRequest = async (props = {}) => {
+    setErrors(null);
+    setLoading(true);
     try {
-      setErrors(null);
-      const response = await axios[method](url, body);
-
+      const response = await axios[method](url, { ...body, ...props });
       if (onSuccess) {
-        onSuccess(response.data);
+        await onSuccess(response.data);
       }
-
       return response.data;
     } catch (err) {
-      setErrors(
-        <div className="alert alert-danger">
-          <h4>Ooops....</h4>
-          <ul className="my-0">
-            {err.response.data.errors.map(err => (
-              <li key={err.message}>{err.message}</li>
-            ))}
-          </ul>
-        </div>
-      );
+      setErrors(toMessages(err));
+    } finally {
+      setLoading(false);
     }
   };
 
-  return { doRequest, errors };
+  return { doRequest, errors, setErrors, loading };
 };

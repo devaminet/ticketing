@@ -68,3 +68,32 @@ it("published a event", async () => {
 
   expect(natsWrapper.client.publish).toHaveBeenCalled();
 });
+
+it("stores optional event details when provided", async () => {
+  const response = await request(app)
+    .post("/api/tickets")
+    .set("Cookie", global.signup())
+    .send({
+      title: "Winter Lights Festival",
+      price: 45,
+      category: "Festival",
+      venue: "Harbour Park",
+      date: "2027-01-09T19:00:00.000Z",
+      description: "Day pass",
+    })
+    .expect(201);
+
+  expect(response.body.category).toEqual("Festival");
+  expect(response.body.venue).toEqual("Harbour Park");
+  expect(new Date(response.body.date).toISOString()).toEqual(
+    "2027-01-09T19:00:00.000Z"
+  );
+});
+
+it("rejects an invalid event date", async () => {
+  await request(app)
+    .post("/api/tickets")
+    .set("Cookie", global.signup())
+    .send({ title: "title 1", price: 10, date: "not-a-date" })
+    .expect(400);
+});

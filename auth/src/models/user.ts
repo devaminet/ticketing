@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     toJSON: {
-      transform(doc, ret) {
+      transform(doc, ret: Record<string, any>) {
         ret.id = doc._id;
         delete ret._id;
         delete ret.password;
