@@ -15,11 +15,23 @@ router.post(
     body("price")
       .isFloat({ gt: 0 })
       .withMessage("Price must be greater than 0"),
+    body("category").optional().isString().isLength({ max: 40 }),
+    body("venue").optional().isString().isLength({ max: 120 }),
+    body("date").optional({ values: "falsy" }).isISO8601().withMessage("Date must be a valid date"),
+    body("description").optional().isString().isLength({ max: 1000 }),
   ],
   validateRequest,
   async (req: Request, res: Response) => {
-    const { title, price } = req.body;
-    const ticket = Ticket.build({ title, price, userId: req.currentUser?.id! });
+    const { title, price, category, venue, date, description } = req.body;
+    const ticket = Ticket.build({
+      title,
+      price,
+      userId: req.currentUser?.id!,
+      category,
+      venue,
+      date: date ? new Date(date) : undefined,
+      description,
+    });
     await ticket.save();
     await new TicketCreatedPublisher(natsWrapper.client).publish({
       id: ticket.id,

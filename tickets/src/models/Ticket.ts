@@ -5,6 +5,10 @@ interface TicketAttrs {
   title: string;
   price: number;
   userId: string;
+  category?: string;
+  venue?: string;
+  date?: Date;
+  description?: string;
 }
 
 interface TicketDoc extends mongoose.Document {
@@ -13,6 +17,10 @@ interface TicketDoc extends mongoose.Document {
   userId: string;
   version: number;
   orderId?: string;
+  category?: string;
+  venue?: string;
+  date?: Date;
+  description?: string;
 }
 
 interface TicketModel extends mongoose.Model<TicketDoc> {
@@ -36,10 +44,25 @@ const ticketSchema = new mongoose.Schema(
     orderId: {
       type: String,
     },
+    category: {
+      type: String,
+      trim: true,
+    },
+    venue: {
+      type: String,
+      trim: true,
+    },
+    date: {
+      type: Date,
+    },
+    description: {
+      type: String,
+      trim: true,
+    },
   },
   {
     toJSON: {
-      transform(doc, ret) {
+      transform(doc, ret: Record<string, any>) {
         ret.id = ret._id;
         delete ret._id;
       },
